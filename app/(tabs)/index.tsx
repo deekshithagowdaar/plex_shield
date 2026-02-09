@@ -180,7 +180,7 @@ function StatCard({ icon, value, label, color, delay }: StatCardProps) {
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
-  const { securityScore, threats, apps, lastScan, isScanning, startScan } = useSecurity();
+  const { securityScore, threats, apps, lastScan, isScanning, startScan, requestPermissions } = useSecurity();
   const { user } = useAuth();
 
   const unresolvedThreats = threats.filter((t) => !t.resolved);
@@ -269,16 +269,22 @@ export default function DashboardScreen() {
               delay={900}
             />
             <QuickAction
-              icon="shield-checkmark"
-              label="Fix Threats"
+              icon="key"
+              label="Permissions"
               color={Colors.dark.accent}
               glowColor={Colors.dark.accentGlow}
-              onPress={() => router.push("/(tabs)/alerts")}
+              onPress={async () => {
+                 try {
+                   await requestPermissions();
+                 } catch (e) {
+                   console.log("Permission request failed", e);
+                 }
+              }}
               delay={1000}
             />
             <QuickAction
-              icon="eye-off"
-              label="Privacy"
+              icon="shield-checkmark"
+              label="Alerts"
               color={Colors.dark.warning}
               glowColor={Colors.dark.warningGlow}
               onPress={() => router.push("/(tabs)/alerts")}
